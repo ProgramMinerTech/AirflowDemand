@@ -1,93 +1,130 @@
+mod core;
+
+use std::io;
+
 fn main() {
-    
-    // Airflow required for workers number
 
-    let number_workers = 226.0;
-    let elevation = 5300.0;
+    println!("---- AIRFLOW REQUIRED FOR NUMBER OF WORKERS ----");
+    println!("Number of workers in the mine: ");
+    let mut workers_input = String::new();
+    let _ = io::stdin().read_line(&mut workers_input);
+    let workers: u32 = workers_input.trim().parse().expect("Error.");
 
-    let safety_factor = if elevation < 1500.0 {3.0}
-        else if elevation < 3000.0 {4.0}
-        else if elevation < 4000.0 {5.0}
-        else {6.0};
+    println!("Elevation of the mine: ");
+    let mut elevation_input = String::new();
+    let _ = io::stdin().read_line(&mut elevation_input);
+    let elevation: u32 = elevation_input.trim().parse().expect("Error.");
 
-    let q_tr = number_workers * safety_factor;
+    let q_workers = core::AirflowReqWorkers {
+        workers,
+        elevation,
+    };
 
-    // Airflow required for timber production
-
-    let timber_cosumption = 0.80;
-    let percent_timber_consumption = timber_cosumption * 100.0;
-    let production = 600.0;
-
-    let production_factor = if timber_cosumption < 0.2 {0.0}
-        else if timber_cosumption < 0.4 {0.6}
-        else if timber_cosumption < 0.7 {1.0}
-        else {1.25};
-
-    let q_ma = production * production_factor;
-
-    // Airflow required for temperature for mine working
-
-    let dry_bulb_temperature = 26.0;
-    let average_air_velocity = if dry_bulb_temperature < 24.0 {0.0}
-        else {30.0};
-
-    let cross_sectional_area = 12.5;
-    let high_temp_workings_count = 3.0;
-
-    let q_temp = average_air_velocity * cross_sectional_area * high_temp_workings_count;
-
-    // Airflow required for diesel fleet
-
-    let equipment = "Scooptram";
-    let model = "S10";
-    let power_equipment = 104.0;
-    let mechanical_availability = 0.9;
-    let percent_mechanical_availability = mechanical_availability * 100.0;
-    let utilization_factor = 0.6;
-    let percent_utilization_factor = utilization_factor * 100.0;
-    let equipment_count = 4.0;
-
-    let q_equip = power_equipment * mechanical_availability * utilization_factor * equipment_count;
-
-    // Airflow required for leakage
-
-    let q_t1 = q_tr + q_ma + q_temp + q_equip;
-    let q_leak = 0.15 * q_t1;
-
-    // Total airflow required
-    
-    let q_total = q_t1 + q_leak;
-
-    println!("----- AIRFLOW REQUIRED FOR WORKERS NUMBER ----");
-    println!("In the mine there are {} workers in total.", number_workers);
-    println!("The elevation is {} m.a.s.l.", elevation);
-    println!("The factor is {} m3/min.", safety_factor);
-    println!("The required airflow for workers is {} m3/min.", q_tr);
     println!("");
-    println!("---- AIRFLOW REQUIRED FOR TIMBER PRODUCTION ----");
-    println!("The timber consumption is {} %.", percent_timber_consumption);
-    println!("The mine produce {} ton per day.", production);
-    println!("The production factor was {} m3/min.", production_factor);
-    println!("The required airflow for timber is {} m3/min.", q_ma);
+    println!("---- AIRFLOW REQUIRED FOR TIMBER CONSUMPTION ----");
+    println!("Timber consumption: ");
+    let mut timber_consumption_input = String::new();
+    let _ = io::stdin().read_line(&mut timber_consumption_input);
+    let timber_consumption: f64 = timber_consumption_input.trim().parse().expect("Error.");
+
+    println!("Production: ");
+    let mut production_input = String::new();
+    let _ = io::stdin().read_line(&mut production_input);
+    let production: f64 = production_input.trim().parse().expect("Error.");
+    
+    let q_timber = core::AirflowReqTimber {
+        timber_consumption,
+        production,
+    };
+
     println!("");
-    println!("---- AIRFLOW REQUIRED FOR TEMPERATURE WORKINGS ----");
-    println!("The dry bulb temperature fo the mine is {}°C.", dry_bulb_temperature);
-    println!("The average air velocity is {} m/min.", average_air_velocity);
-    println!("The area of section is {} m2.", cross_sectional_area);
-    println!("In {} workings the temperatures in more than 24°C.", high_temp_workings_count);
-    println!("The required airflow for workings is {} m3/min.", q_temp);
+    println!("---- AIRFLOW REQUIRED FOR TIMBER CONSUMPTION ----");
+
+    println!("Dry bulb temperature: ");
+    let mut dry_bulb_temp_input = String::new();
+    let _ = io::stdin().read_line(&mut dry_bulb_temp_input);
+    let dry_bulb_temp : u32 = dry_bulb_temp_input.trim().parse().expect("Error.");
+
+    println!("Working area: ");
+    let mut working_area_input = String::new();
+    let _ = io::stdin().read_line(&mut working_area_input);
+    let working_area: f64 = working_area_input.trim().parse().expect("Error.");
+
+    println!("Workings numbers: ");
+    let mut workings_number_input = String::new();
+    let _ = io::stdin().read_line(&mut workings_number_input);
+    let workings_number: u32 = workings_number_input.trim().parse().expect("Error.");
+
+    
+    let q_temperatura = core::AirflowReqTemp{
+        dry_bulb_temp,
+        working_area,
+        workings_number,
+    };
+
     println!("");
     println!("---- AIRFLOW REQUIRED FOR DIESEL FLEET ----");
-    println!("The mine has {} as equipment.", equipment);
-    println!("The model is {}.", model);
-    println!("The power of equitment is {} HP.", power_equipment);
-    println!("The mecahanical availability is {} %.", percent_mechanical_availability);
-    println!("The utilization factor is {} %.", percent_utilization_factor);
-    println!("The required airflow for diesel fleet is {:.2} m3/min.", q_equip);
+
+    println!("Equipments: ");
+    let mut count_input = String::new(); 
+    let _ = io::stdin().read_line(&mut count_input);
+    let count: usize = count_input.trim().parse().expect("Error.");
+
+    let mut airflow_equipment: f64 = 0.0;
+
+    for i in 1..=count{
+        println!("");
+        println!("Equipment {}", i);
+        println!("Power (HP): ");
+        let mut equipment_power_input = String::new();
+        let _ = io::stdin().read_line(&mut equipment_power_input);
+        let equipment_power: f64 = equipment_power_input.trim().parse().expect("Error.");
+
+        println!("Mechanic availability: ");
+        let mut equipment_mech_availability_input = String::new();
+        let _ = io::stdin().read_line(&mut equipment_mech_availability_input);
+        let equipment_mech_availability: f64 = equipment_mech_availability_input.trim().parse().expect("Error.");
+    
+        println!("Utilization factor: ");
+        let mut equipment_util_factor_input = String::new();
+        let _ = io::stdin().read_line(&mut equipment_util_factor_input);
+        let equipment_util_factor: f64 = equipment_util_factor_input.trim().parse().expect("Error.");
+
+        println!("Count: ");
+        let mut equipment_count_input = String::new(); 
+        let _ = io::stdin().read_line(&mut equipment_count_input);
+        let equipment_count: u32 = equipment_count_input.trim().parse().expect("Error.");  
+        
+        let q_equipment = core::AirflowReqEquipment{
+            equipment_count,
+            equipment_power,
+            equipment_mech_availability,
+            equipment_util_factor,
+        };
+
+        airflow_equipment += q_equipment.q_equip();
+    }; 
+   
+
+    let airflow_workers = q_workers.q_work();
+    let airflow_timber = q_timber.q_timb();
+    let airflow_temperature = q_temperatura.q_temp();
+
+    let _airflow_t1: f64 = airflow_workers + airflow_timber + airflow_temperature + airflow_equipment;
+    let airflow_leak: f64 = 0.15 * _airflow_t1;
+    let airflow_total: f64 = _airflow_t1 + airflow_leak;
+
     println!("");
-    println!("---- AIRFLOW REQUERID FOR LEAKAGE ----");
-    println!("The required airflow for leakage is {} m3/min.", q_leak);
-    println!("");
-    println!("---- TOTAL AIRFLOW REQUIRED ----");
-    println!("The total airflow required is {} m3/min.", q_total);    
+    println!("---- REPORT ----");
+    println!("The airflow required for workers is: {:.2} m3/min", airflow_workers);
+    println!("The airflow required for timber consumption is {:.2} m3/min", airflow_timber);
+    println!("The airflow required for temperature in workings are {:.2} m3/min", airflow_temperature);
+    println!("The airflow required for equipment is {:.2} m3/min", airflow_equipment);
+    println!("The airflow required for leakage is {:.2} m3/min", airflow_leak);
+    println!("The total airflow required for the mine are {:.2} m3/min.", airflow_total);
+
+
+    let mut pause = String::new();
+    let _ = io::stdin().read_line(&mut pause);
+
 }
