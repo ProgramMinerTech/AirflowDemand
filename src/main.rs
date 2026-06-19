@@ -114,8 +114,17 @@ fn main() {
     let airflow_leak: f64 = 0.15 * _airflow_t1;
     let airflow_total: f64 = _airflow_t1 + airflow_leak;
 
+    const KCFM: f64 = 0.0353147;
+
+    let airflow_workers_kcfm = airflow_workers * KCFM;
+    let airflow_timber_kcfm = airflow_timber * KCFM;
+    let airflow_temperature_kcfm = airflow_temperature * KCFM;
+    let airflow_equipment_kcfm = airflow_equipment * KCFM;
+    let airflow_leak_kcfm = airflow_leak * KCFM;
+    let airflow_total_kcfm = airflow_total * KCFM;
+
     println!("");
-    println!("---- REPORT ----");
+    println!("---- REPORT M3/MIN ----");
     println!("The airflow required for workers is: {:.2} m3/min", airflow_workers);
     println!("The airflow required for timber consumption is {:.2} m3/min", airflow_timber);
     println!("The airflow required for temperature in workings are {:.2} m3/min", airflow_temperature);
@@ -123,6 +132,15 @@ fn main() {
     println!("The airflow required for leakage is {:.2} m3/min", airflow_leak);
     println!("The total airflow required for the mine are {:.2} m3/min.", airflow_total);
 
+
+    println!("");
+    println!("---- REPORT KCFM ----");
+    println!("The airflow required for workers is: {:.2} kcfm", airflow_workers_kcfm);
+    println!("The airflow required for timber consumption is {:.2} kcfm", airflow_timber_kcfm);
+    println!("The airflow required for temperature in workings are {:.2} kcfm", airflow_temperature_kcfm);
+    println!("The airflow required for equipment is {:.2} kcfm", airflow_equipment_kcfm);
+    println!("The airflow required for leakage is {:.2} kcfm", airflow_leak_kcfm);
+    println!("The total airflow required for the mine are {:.2} kcfm", airflow_total_kcfm);
 
     let mut pause = String::new();
     let _ = io::stdin().read_line(&mut pause);
